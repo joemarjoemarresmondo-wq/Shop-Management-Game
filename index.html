@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="title-screen" id="titleScreen">
+    <div class="title-card">
+      <div class="title-art" aria-hidden="true">
+        <div class="title-shop-icon">🏪</div>
+        <span class="title-food title-food-one">🥪</span>
+        <span class="title-food title-food-two">🥤</span>
+        <span class="title-food title-food-three">🍊</span>
+      </div>
+      <div class="title-content">
+        <p class="title-kicker">YOUR LITTLE CORNER OF THE WORLD</p>
+        <h1>Shop<br>Manager</h1>
+        <p class="title-description">Stock your pantry, make fresh orders, and grow the neighborhood's favorite shop.</p>
+        <div class="title-menu">
+          <button class="menu-button secondary" id="loadMenuButton">Load Game</button>
+          <button class="menu-button primary" id="startMenuButton">Start</button>
+          <button class="menu-button secondary" id="continueMenuButton">Continue</button>
+          <button class="menu-button secondary" id="settingsMenuButton">Settings</button>
+          <button class="menu-button quit" id="quitMenuButton">Quit</button>
+        </div>
+        <p class="menu-status" id="menuStatus" role="status">Your progress saves automatically.</p>
+      </div>
+    </div>
+    <p class="title-footer">A cozy little shop game</p>
+  </section>
+
+  <main class="app-shell" id="gameShell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span>CS</span></div>
+        <div>
+          <strong>Shop</strong>
+          <small>Manager</small>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-panel="shop">
+          <span class="nav-icon">⌂</span><span>Shop</span>
+        </button>
+        <button class="nav-item" data-panel="inventory">
+          <span class="nav-icon">▦</span><span>Inventory</span>
+          <span class="nav-badge" id="stockBadge">12</span>
+        </button>
+        <button class="nav-item" data-panel="customers">
+          <span class="nav-icon">♙</span><span>Customers</span>
+        </button>
+        <button class="nav-item" data-panel="sales-history">
+          <span class="nav-icon">▤</span><span>Sales History</span>
+        </button>
+        <button class="nav-item" data-panel="staff">
+          <span class="nav-icon">♟</span><span>Staff</span>
+        </button>
+        <button class="nav-item" data-panel="upgrades">
+          <span class="nav-icon">◇</span><span>Upgrades</span>
+        </button>
+        <button class="nav-item" data-panel="premium-shop">
+          <span class="nav-icon">★</span><span>Premium Shop</span>
+        </button>
+        <button class="nav-item" data-panel="branches">
+          <span class="nav-icon">⌂</span><span>Shop Branches</span>
+        </button>
+        <button class="nav-item" data-panel="missions">
+          <span class="nav-icon">🏆</span><span>Missions & Rewards</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="tutorialButton" type="button"><span class="nav-icon">❔</span><span>Tutorial</span></button>
+        <button class="nav-item" id="backToMenuButton"><span class="nav-icon">←</span><span>Go Back</span></button>
+        <button class="nav-item" id="resetButton"><span class="nav-icon">↻</span><span>Reset game</span></button>
+        <div class="level-card">
+          <div class="level-ring" id="levelRing"><strong id="levelNumber">3</strong></div>
+          <div>
+            <small>Shop level</small>
+            <strong id="levelLabel">Neighborhood fave</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="topDateLabel">DAY 1 · READY · 8:00 AM</p>
+          <h1 id="shopName">Milo's Corner</h1>
+        </div>
+        <div class="top-actions">
+          <div class="cash-card">
+            <small>Available cash</small>
+            <strong id="cashValue">$1,240</strong>
+          </div>
+          <div class="fast-forward-control">
+            <small>Game speed</small>
+            <div class="fast-forward-options" role="group" aria-label="Game speed">
+              <button class="fast-forward-button" type="button" data-time-speed="1" aria-pressed="true">1x</button>
+              <button class="fast-forward-button" type="button" data-time-speed="2" aria-pressed="false" disabled>2x</button>
+              <button class="fast-forward-button" type="button" data-time-speed="4" aria-pressed="false" disabled>4x</button>
+              <button class="fast-forward-button" type="button" data-time-speed="8" aria-pressed="false" disabled>8x</button>
+            </div>
+          </div>
+          <button
+            class="close-shop-button discount-toggle"
+            id="discountToggleButton"
+            type="button"
+            aria-label="Toggle 10% product discount"
+            aria-pressed="false"
+          >10% Discount: Off</button>
+          <button class="open-shop-button" id="openShopButton">
+            <span class="status-dot"></span>
+            <span id="openShopText">Open shop</span>
+          </button>
+          <button class="close-shop-button" id="closeShopButton" hidden>Close shop</button>
+        </div>
+      </header>
+
+      <div class="content-grid" id="contentGrid">
+        <div class="main-column">
+          <section class="performance-card">
+            <div class="performance-heading">
+              <div>
+                <p class="section-label">TODAY'S PERFORMANCE</p>
+                <h2>Looking good, keep going.</h2>
+              </div>
+              <div class="day-progress">
+                <div class="day-clock-copy">
+                  <span>Day <strong id="dayValue">1</strong></span>
+                  <strong id="shopClock">8:00 AM</strong>
+                  <small id="closingLabel">Closes at 12:00 AM</small>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="dayProgress"></div></div>
+              </div>
+            </div>
+            <div class="metric-row">
+              <article class="metric">
+                <span class="metric-icon green">↗</span>
+                <div><small>Revenue</small><strong id="revenueValue">$0</strong></div>
+              </article>
+              <article class="metric">
+                <span class="metric-icon amber">◎</span>
+                <div><small>Customers</small><strong id="customersValue">0</strong></div>
+              </article>
+              <article class="metric">
+                <span class="metric-icon blue">★</span>
+                <div><small>Rating</small><strong id="ratingValue">4.8</strong></div>
+              </article>
+              <article class="metric">
+                <span class="metric-icon coral">▣</span>
+                <div><small>Items sold</small><strong id="soldValue">0</strong></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="shop-floor">
+            <div class="section-heading">
+              <div>
+                <p class="section-label" id="shopInventoryEyebrow">PANTRY INVENTORY</p>
+                <h2 id="shopInventoryTitle">Ingredients & supplies</h2>
+              </div>
+              <button class="text-button" id="restockAllButton">Buy ingredients <span>↗</span></button>
+            </div>
+            <div class="ingredient-controls">
+              <label class="ingredient-search">
+                <span>Search ingredients</span>
+                <input id="ingredientSearch" type="search" placeholder="Name, category, or product" autocomplete="off">
+              </label>
+              <div class="ingredient-category-filters" id="ingredientCategoryFilters" role="group" aria-label="Filter ingredients by category"></div>
+            </div>
+            <p class="ingredient-empty" id="ingredientNoResults" hidden>No ingredients match your search.</p>
+            <div class="shelf-grid" id="shelfGrid"></div>
+          </section>
+        </div>
+
+        <aside class="right-column">
+          <section class="panel next-order">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-label">NEXT CUSTOMER</p>
+                <h2 id="customerName">No customer yet</h2>
+              </div>
+              <span class="waiting-chip" id="customerStatus">Waiting</span>
+            </div>
+            <div class="customer-card" id="customerCard">
+              <div class="customer-avatar" id="customerAvatar">🙂</div>
+              <div class="order-details">
+                <small>Customer order</small>
+                <strong id="customerOrder">Open the shop to serve</strong>
+                <small id="customerOrderHint"></small>
+              </div>
+              <button class="serve-button" id="serveButton" disabled>Make order</button>
+            </div>
+            <div class="customer-patience" id="customerPatience" hidden>
+              <div class="customer-patience-heading">
+                <span>⏳ Customer wait time</span>
+                <strong id="customerPatienceTime">60s</strong>
+              </div>
+              <div class="customer-patience-track">
+                <div id="customerPatienceProgress"></div>
+              </div>
+            </div>
+            <div class="customer-cooldown-meter" id="customerCooldownMeter" hidden>
+              <div id="customerCooldownProgress"></div>
+            </div>
+            <div class="kitchen-minigame" id="kitchenMinigame" hidden>
+              <div class="minigame-heading">
+                <div>
+                  <p class="section-label">ORDER PREPARATION</p>
+                  <h3 id="minigameTitle">Prepare the order</h3>
+                </div>
+                <span class="minigame-tip" id="cookingBonusTimer">20% chance of a random tip</span>
+              </div>
+              <div class="cooking-stage">
+                <span class="cooking-station" id="cookingStation">🍳</span>
+                <div class="cooking-pan">
+                  <span class="cooking-food" id="cookingFood">Ready to cook</span>
+                </div>
+                <span class="cooking-heat" id="prepActivityLabel">🔥 Cooking</span>
+              </div>
+              <div class="cooking-recipe">
+                <div class="cooking-recipe-heading">
+                  <strong>Recipe for <span id="cookingRecipeProduct"></span></strong>
+                  <small id="cookingRecipeHint">Ingredients needed</small>
+                </div>
+                <div class="cooking-recipe-items" id="cookingRecipeIngredients"></div>
+              </div>
+              <div class="cooking-step-heading">
+                <span id="cookingStepCount">Step 1 of 3</span>
+                <strong id="cookingStepName">Prepare ingredients</strong>
+              </div>
+              <div class="cooking-steps" id="cookingSteps"></div>
+              <button class="minigame-action" id="minigameActionButton">Start cooking</button>
+            </div>
+          </section>
+
+          <section class="panel activity-panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-label">ACTIVITY</p>
+                <h2>Shop log</h2>
+              </div>
+            </div>
+            <div class="activity-list" id="activityList"></div>
+          </section>
+        </aside>
+      </div>
+      <section class="shop-floor inventory-view" id="inventoryView" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="section-label">INVENTORY</p>
+            <h2 id="allStockTitle">All stock</h2>
+          </div>
+          <button class="text-button" id="inventoryRestockAllButton">Buy stock <span>↗</span></button>
+        </div>
+        <div class="ingredient-controls">
+          <label class="ingredient-search">
+            <span>Search ingredients</span>
+            <input id="inventoryIngredientSearch" type="search" placeholder="Name, category, or product" autocomplete="off">
+          </label>
+          <div class="ingredient-category-filters" id="inventoryIngredientCategoryFilters" role="group" aria-label="Filter ingredients by category"></div>
+        </div>
+        <p class="ingredient-empty" id="inventoryIngredientNoResults" hidden>No ingredients match your search.</p>
+        <div class="shelf-grid" id="inventoryShelfGrid"></div>
+      </section>
+      <section class="shop-floor branch-view" id="branchView" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="section-label">YOUR SHOP NETWORK</p>
+            <h2>Choose a shop to run</h2>
+          </div>
+        </div>
+        <p class="staff-intro" id="branchEarningsSummary"></p>
+        <div class="staff-options" id="branchList"></div>
+        <article class="staff-option branch-action">
+          <span class="staff-option-icon">🏬</span>
+          <div class="staff-option-copy">
+            <h3>Open another branch</h3>
+            <p>Choose a Pizza Shop or Electronics Shop. Each branch has its own products and stock.</p>
+            <small id="branchCostLabel"></small>
+          </div>
+          <label class="branch-type-picker" for="branchTypeSelect">
+            Shop type
+            <select id="branchTypeSelect">
+              <option value="pizza">🍕 Pizza Shop</option>
+              <option value="electronics">🎮 Electronics Shop</option>
+            </select>
+          </label>
+          <button class="hire-button" id="openBranchButton">Open branch</button>
+        </article>
+        <article class="staff-option branch-action">
+          <span class="staff-option-icon">↻</span>
+          <div class="staff-option-copy">
+            <h3>Rebirth</h3>
+            <p>At shop level 10, restart your progress and branches to gain a permanent +0.5x income bonus.</p>
+            <small id="rebirthBonusLabel"></small>
+          </div>
+          <button class="hire-button" id="rebirthButton">Rebirth</button>
+        </article>
+        <p class="staff-footnote">Rebirth resets cash, stock, staff, upgrades, shop level, and branches. Your rebirth bonus stays.</p>
+      </section>
+      <section class="shop-floor mission-view" id="missionsView" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="section-label">CHALLENGES & PRIZES</p>
+            <h2>Missions & rewards</h2>
+          </div>
+        </div>
+        <p class="staff-intro" id="missionProgramSummary"></p>
+        <div class="mission-grid">
+          <article class="mission-card">
+            <div class="mission-card-heading">
+              <span>📅 Daily mission</span>
+              <strong id="dailyMissionReward">$0</strong>
+            </div>
+            <h3 id="dailyMissionName"></h3>
+            <p id="dailyMissionDescription"></p>
+            <div class="mission-progress-track"><div id="dailyMissionProgress"></div></div>
+            <small id="dailyMissionStatus"></small>
+            <button class="hire-button" id="claimDailyMissionButton" type="button">Claim reward</button>
+          </article>
+          <article class="mission-card">
+            <div class="mission-card-heading">
+              <span>🗓️ Weekly mission</span>
+              <strong id="weeklyMissionReward">$0</strong>
+            </div>
+            <h3 id="weeklyMissionName"></h3>
+            <p id="weeklyMissionDescription"></p>
+            <div class="mission-progress-track"><div id="weeklyMissionProgress"></div></div>
+            <small id="weeklyMissionStatus"></small>
+            <button class="hire-button" id="claimWeeklyMissionButton" type="button">Claim reward</button>
+          </article>
+          <article class="mission-card login-reward-card">
+            <div class="mission-card-heading">
+              <span>🎁 Daily login reward</span>
+              <strong id="loginRewardValue">$100</strong>
+            </div>
+            <h3 id="loginRewardStreak">Login streak: 0 days</h3>
+            <p id="loginRewardDescription">Claim once each day to build your streak.</p>
+            <small id="loginRewardStatus"></small>
+            <button class="hire-button" id="claimLoginRewardButton" type="button">Claim today's reward</button>
+          </article>
+        </div>
+        <div class="section-heading achievement-section-heading">
+          <div>
+            <p class="section-label">PERMANENT MILESTONES</p>
+            <h2>Achievements</h2>
+          </div>
+        </div>
+        <div class="achievement-list" id="achievementList"></div>
+      </section>
+      <section class="shop-floor customer-view" id="customerView" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="section-label">CUSTOMER LOYALTY</p>
+            <h2>Returning customers</h2>
+          </div>
+        </div>
+        <p class="staff-intro" id="customerProgramSummary"></p>
+        <div class="customer-list" id="customerList"></div>
+        <div class="section-heading feedback-section-heading">
+          <div>
+            <p class="section-label">CUSTOMER CARE</p>
+            <h2>Feedback & complaints</h2>
+          </div>
+        </div>
+        <div class="customer-feedback-list" id="feedbackList"></div>
+      </section>
+      <section class="shop-floor sales-history-view" id="salesHistoryView" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="section-label">REGISTER</p>
+            <h2>Sales History</h2>
+          </div>
+          <small id="salesHistorySummary"></small>
+        </div>
+        <div class="sales-history-wrap">
+          <table class="sales-history-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Order</th>
+                <th>Shop</th>
+                <th>Discount</th>
+                <th>Paid with</th>
+                <th>Paid</th>
+                <th>Shop income</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="salesHistoryRows"></tbody>
+          </table>
+          <p class="sales-history-empty" id="salesHistoryEmpty">No completed sales yet.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <dialog class="staff-dialog tutorial-dialog" id="tutorialDialog" aria-labelledby="tutorialTitle">
+    <div class="staff-dialog-header">
+      <div>
+        <p class="section-label">QUICK START GUIDE</p>
+        <h2 id="tutorialTitle">Welcome to your shop</h2>
+      </div>
+    </div>
+    <p class="tutorial-step-label" id="tutorialStepLabel"></p>
+    <p class="tutorial-body" id="tutorialBody"></p>
+    <div class="tutorial-actions">
+      <button class="menu-button secondary" id="tutorialSkipButton" type="button">Skip tutorial</button>
+      <div>
+        <button class="menu-button secondary" id="tutorialPreviousButton" type="button">Back</button>
+        <button class="menu-button primary" id="tutorialNextButton" type="button">Next</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="staff-dialog" id="staffDialog">
+    <div class="staff-dialog-header">
+      <div>
+        <p class="section-label">BUILD YOUR TEAM</p>
+        <h2>Hire shop staff</h2>
+      </div>
+      <button class="dialog-close" id="closeStaffButton" aria-label="Close staff panel">×</button>
+    </div>
+    <p class="staff-intro">Staff will automatically handle their role while your shop is open.</p>
+    <div class="staff-options">
+      <article class="staff-option">
+        <span class="staff-option-icon">🧾</span>
+        <div class="staff-option-copy">
+          <h3>Cashier</h3>
+          <p>Automatically takes customer orders and checks them out after they're ready.</p>
+          <small>One-time hire · $60</small>
+        </div>
+        <button class="hire-button" id="hireCashierButton">Hire</button>
+      </article>
+      <article class="staff-option">
+        <span class="staff-option-icon">👩‍🍳</span>
+        <div class="staff-option-copy">
+          <h3>Kitchen helper</h3>
+          <p>Automatically makes accepted orders using your pantry ingredients.</p>
+          <small>One-time hire · $80</small>
+        </div>
+        <button class="hire-button" id="hireCookButton">Hire</button>
+      </article>
+    </div>
+    <p class="staff-footnote" id="staffStatusMessage"></p>
+  </dialog>
+  <dialog class="staff-dialog" id="upgradeDialog">
+    <div class="staff-dialog-header">
+      <div>
+        <p class="section-label">SHOP IMPROVEMENTS</p>
+        <h2>Available upgrades</h2>
+      </div>
+      <button class="dialog-close" id="closeUpgradeButton" aria-label="Close upgrades">×</button>
+    </div>
+    <p class="staff-intro">Invest in upgrades to make running your shop easier.</p>
+    <div class="staff-options">
+      <article class="staff-option">
+        <span class="staff-option-icon">🚚</span>
+        <div class="staff-option-copy">
+          <h3>Faster deliveries</h3>
+          <p>Cut shop stock delivery times in half, including orders already on the way.</p>
+          <small>One-time upgrade · $120</small>
+        </div>
+        <button class="hire-button" id="fastDeliveryUpgradeButton">Upgrade · $120</button>
+      </article>
+      <article class="staff-option">
+        <span class="staff-option-icon">🔢</span>
+        <div class="staff-option-copy">
+          <h3>Larger customer orders</h3>
+          <p>Increase the maximum number of items a customer can order.</p>
+          <small id="maxOrderUpgradeStatus">Current limit: 5 items · Upgrade to 6</small>
+        </div>
+        <button class="hire-button" id="maxOrderUpgradeButton">Upgrade · $120</button>
+      </article>
+      <article class="staff-option">
+        <span class="staff-option-icon">⏱️</span>
+        <div class="staff-option-copy">
+          <h3>Faster order preparation</h3>
+          <p>Reduce kitchen preparation time by 10% per level, up to 50%.</p>
+          <small id="preparationSpeedUpgradeStatus">Level 0/5 · No speed bonus yet</small>
+        </div>
+        <button class="hire-button" id="preparationSpeedUpgradeButton">Upgrade · $150</button>
+      </article>
+      <article class="staff-option">
+        <span class="staff-option-icon">⏩</span>
+        <div class="staff-option-copy">
+          <h3>Fast-forward speed</h3>
+          <p>Unlock 2x for $500. 4x and 8x become available after you have $10,000 cash.</p>
+          <small id="fastForwardUpgradeStatus">1x active · 2x locked · 4x and 8x unlock at $10,000 cash</small>
+        </div>
+        <button class="hire-button" id="fastForwardUpgradeButton">Unlock 2x · $500</button>
+      </article>
+      <article class="staff-option">
+        <span class="staff-option-icon">⏳</span>
+        <div class="staff-option-copy">
+          <h3>Customer wait time</h3>
+          <p>Give customers 10 more seconds of patience and reduce the time between arrivals by 1 second per level.</p>
+          <small id="customerWaitTimeUpgradeStatus">Level 0/5 · 60s patience · arrivals in 3–8s</small>
+        </div>
+        <button class="hire-button" id="customerWaitTimeUpgradeButton">Upgrade · $200</button>
+      </article>
+    </div>
+    <p class="staff-footnote" id="upgradeStatusMessage"></p>
+  </dialog>
+  <dialog class="staff-dialog" id="premiumShopDialog">
+    <div class="staff-dialog-header">
+      <div>
+        <p class="section-label">PREMIUM SHOP</p>
+        <h2>Special upgrades</h2>
+      </div>
+      <button class="dialog-close" id="closePremiumShopButton" aria-label="Close Premium Shop">×</button>
+    </div>
+    <p class="staff-intro">Premium items are purchased separately from your in-game cash.</p>
+    <div class="staff-options">
+      <article class="staff-option">
+        <span class="staff-option-icon">∞</span>
+        <div class="staff-option-copy">
+          <h3>Unlimited order size</h3>
+          <p>Remove the maximum item limit from customer orders.</p>
+          <small>$19 · Payment is not available yet</small>
+        </div>
+        <button class="hire-button" disabled>Coming soon</button>
+      </article>
+    </div>
+    <p class="staff-footnote">No payment will be taken. Purchases are not enabled yet.</p>
+  </dialog>
+  <dialog class="staff-dialog vip-request-dialog" id="vipRequestDialog">
+    <div class="staff-dialog-header">
+      <div>
+        <p class="section-label">VIP REQUEST</p>
+        <h2>VIP membership</h2>
+      </div>
+    </div>
+    <p class="staff-intro" id="vipRequestMessage"></p>
+    <p class="staff-intro">VIP customers get 20% off future orders. This is the highest discount and will not stack with other discounts.</p>
+    <div class="vip-request-actions">
+      <button class="menu-button secondary" id="declineVipRequestButton">Not now</button>
+      <button class="menu-button primary" id="acceptVipRequestButton">Approve VIP</button>
+    </div>
+  </dialog>
+  <dialog class="staff-dialog" id="loadDialog">
+    <div class="staff-dialog-header">
+      <div>
+        <p class="section-label">SAVED SHOP</p>
+        <h2>Load a game</h2>
+      </div>
+      <button class="dialog-close" id="closeLoadButton" aria-label="Close load game">×</button>
+    </div>
+    <p class="staff-intro">Continue your autosaved shop or import a save file.</p>
+    <div class="load-actions">
+      <button class="menu-button primary" id="loadSavedButton">Load autosave</button>
+      <button class="menu-button secondary" id="exportSaveButton">Export save file</button>
+      <label class="file-picker">
+        <span>Choose save file</span>
+        <input id="saveFileInput" type="file" accept=".json,application/json">
+      </label>
+    </div>
+    <p class="staff-footnote" id="loadStatusMessage"></p>
+  </dialog>
+  <dialog class="staff-dialog" id="newGameDialog">
+    <form id="newGameForm">
+      <div class="staff-dialog-header">
+        <div>
+          <p class="section-label">NEW SHOP</p>
+          <h2>Name your shop</h2>
+        </div>
+        <button class="dialog-close" id="closeNewGameButton" type="button" aria-label="Cancel new game">×</button>
+      </div>
+      <p class="staff-intro">Choose a name, or let us pick one for you.</p>
+      <label class="setting-field" for="newGameShopName">
+        <span>Shop name</span>
+        <input id="newGameShopName" type="text" maxlength="24" placeholder="Enter your shop name" autocomplete="off">
+      </label>
+      <div class="load-actions new-game-actions">
+        <button class="menu-button secondary" id="randomizeShopNameButton" type="button">Randomize name</button>
+        <button class="menu-button primary" type="submit">Start Game</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="staff-dialog" id="settingsDialog">
+    <form id="settingsForm">
+      <div class="staff-dialog-header">
+        <div>
+          <p class="section-label">PREFERENCES</p>
+          <h2>Settings</h2>
+        </div>
+        <button class="dialog-close" id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
+      </div>
+      <label class="setting-field" for="shopNameSetting">
+        <span>Shop name</span>
+        <input id="shopNameSetting" type="text" maxlength="24" value="Milo's Corner">
+      </label>
+      <label class="setting-toggle" for="largeTextSetting">
+        <span><strong>Larger text</strong><small>Make interface text easier to read</small></span>
+        <input id="largeTextSetting" type="checkbox">
+      </label>
+      <label class="setting-toggle" for="darkModeSetting">
+        <span><strong>Dark mode</strong><small>Use the dark appearance by default</small></span>
+        <input id="darkModeSetting" type="checkbox">
+      </label>
+      <button class="menu-button primary settings-save" type="submit">Save settings</button>
+      <p class="staff-footnote" id="settingsStatusMessage"></p>
+    </form>
+  </dialog>
+  <dialog class="staff-dialog day-summary-dialog" id="daySummaryDialog">
+    <div class="staff-dialog-header">
+      <div>
+        <p class="section-label">MIDNIGHT CLOSE</p>
+        <h2 id="summaryTitle">Day complete</h2>
+      </div>
+      <span class="summary-moon">🌙</span>
+    </div>
+    <p class="staff-intro" id="summaryMessage">The shop is closed for the day.</p>
+    <div class="summary-rows">
+      <div><span>Today's earnings</span><strong id="summaryRevenue">$0</strong></div>
+      <div><span>Customers served</span><strong id="summaryCustomers">0</strong></div>
+      <div><span>7-day earnings</span><strong id="summaryWeekRevenue">—</strong></div>
+      <div class="rent-row"><span>Weekly rent (50%)</span><strong id="summaryRent">Not due</strong></div>
+      <div class="summary-total"><span>Cash after rent</span><strong id="summaryCash">$0</strong></div>
+    </div>
+    <button class="menu-button primary summary-next" id="nextDayButton">Continue to next day</button>
+  </dialog>
+  <script src="script.js"></script>
+</body>
+</html>
