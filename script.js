@@ -869,12 +869,22 @@ function createBranchRecord(
   type,
   savedIngredients = [],
   name = branchTypeDefinitions[type].label,
+  savedProductIds = null,
 ) {
   const allowedUses = branchTypeDefinitions[type].ingredientUses;
+  const availableProductIds = menu
+    .filter((product) => (product.shopType || "corner") === type)
+    .map((product) => product.id);
+  const selectedProductIds = Array.isArray(savedProductIds)
+    ? [...new Set(savedProductIds)].filter((productId) =>
+        availableProductIds.includes(productId),
+      )
+    : availableProductIds;
+  const savedStock = Array.isArray(savedIngredients) ? savedIngredients : [];
   const ingredients = ingredientCatalog
     .filter((ingredient) => allowedUses.includes(ingredient.use))
     .map((ingredient) => {
-      const savedIngredient = savedIngredients.find(
+      const savedIngredient = savedStock.find(
         (item) => item && item.id === ingredient.id,
       );
       if (!savedIngredient) return { ...ingredient };
@@ -900,6 +910,9 @@ function createBranchRecord(
     type,
     name,
     ingredients,
+    productIds: selectedProductIds.length
+      ? selectedProductIds
+      : availableProductIds,
   };
 }
 
@@ -930,11 +943,12 @@ function normalizeBranchState(parsed) {
     if (!id || usedIds.has(id)) id = `branch-${index + 1}`;
     while (usedIds.has(id)) id = `${id}-copy`;
     usedIds.add(id);
-    const savedIngredients = savedBranch
-      ? savedBranch.ingredients
-      : index === 0
-        ? parsed.ingredients
-        : [];
+    const savedIngredients =
+      savedBranch && Array.isArray(savedBranch.ingredients)
+        ? savedBranch.ingredients
+        : index === 0 || (savedBranch && savedBranch.id === parsed.activeBranchId)
+          ? parsed.ingredients
+          : [];
     const defaultName =
       index === 0 && type === "corner"
         ? branchTypeDefinitions[type].label
@@ -942,8 +956,9 @@ function normalizeBranchState(parsed) {
     return createBranchRecord(
       id,
       type,
-      Array.isArray(savedIngredients) ? savedIngredients : [],
+      savedIngredients,
       defaultName,
+      savedBranch && savedBranch.productIds,
     );
   });
   if (!branches.length) {
@@ -1119,7 +1134,7 @@ const tutorialSteps = [
   },
   {
     title: "Open different branch types",
-    body: "Open a Pizza Shop or Electronics Shop from Shop Branches. Pizza shops use recipes; electronics shops sell stocked devices. Only the selected branch gets customers.",
+    body: "Open a Pizza Shop or Electronics Shop from Shop Branches, then choose which products to list. Pizza shops use recipes; electronics shops sell stocked devices. Only the selected branch gets customers.",
   },
   {
     title: "Earn mission rewards",
@@ -1135,6 +1150,7 @@ const tutorialSteps = [
   },
 ];
 let tutorialStep = 0;
+let tutorialPausedShop = false;
 const careerStatDefaults = {
   orders: 0,
   items: 0,
@@ -1444,6 +1460,9 @@ if (saved) {
   try {
     const parsed = JSON.parse(saved);
     const branchState = normalizeBranchState(parsed);
+    const activeBranch = branchState.branches.find(
+      (branch) => branch.id === branchState.activeBranchId,
+    );
     const resumableOrder =
       parsed.currentCustomer &&
       [
@@ -1455,7 +1474,12 @@ if (saved) {
         "making",
         "ready",
         "cashiering",
-      ].includes(parsed.currentCustomer.status)
+      ].includes(parsed.currentCustomer.status) &&
+      menu.some(
+        (product) =>
+          product.id === parsed.currentCustomer.productId &&
+          (product.shopType || "corner") === activeBranch.type,
+      )
         ? parsed.currentCustomer
         : null;
     state = {
@@ -1600,7 +1624,12 @@ const getCurrentBranch = () =>
   state.branches[0];
 const getMenuForBranchType = (type) =>
   menu.filter((product) => (product.shopType || "corner") === type);
-const getCurrentMenu = () => getMenuForBranchType(getCurrentBranch().type);
+const getCurrentMenu = () => {
+  const branch = getCurrentBranch();
+  return getMenuForBranchType(branch.type).filter((product) =>
+    branch.productIds.includes(product.id),
+  );
+};
 const getIngredient = (id) =>
   state.ingredients.find((ingredient) => ingredient.id === id);
 const getCurrentShopName = () => {
@@ -1909,7 +1938,9 @@ function renderMissions() {
     meter.append(fill);
     const status = document.createElement("small");
     status.textContent =
-      `${Math.min(progress, achievement.target)} / ${achievement.target}`;
+      achievement.stat === "earnings"
+        ? `${formatMoney(Math.min(progress, achievement.target))} / ${formatMoney(achievement.target)}`
+        : `${Math.min(progress, achievement.target)} / ${achievement.target}`;
     card.append(heading, description, meter, status);
     achievementList.append(card);
   });
@@ -2046,6 +2077,11 @@ function renderIngredients() {
     selectedIngredientCategory = "All";
   }
   const electronicsShop = getCurrentBranch().type === "electronics";
+  const emptyStockMessage = electronicsShop
+    ? "No products match your search."
+    : "No ingredients match your search.";
+  $("#ingredientNoResults").textContent = emptyStockMessage;
+  $("#inventoryIngredientNoResults").textContent = emptyStockMessage;
   $("#shopInventoryEyebrow").textContent = electronicsShop
     ? "PRODUCT INVENTORY"
     : getCurrentBranch().type === "pizza"
@@ -3486,7 +3522,7 @@ function renderBranches() {
     title.textContent = branch.name;
     const description = document.createElement("p");
     description.textContent =
-      `${branchTypeDefinitions[branch.type].label} · ${branchMenu.length} products · ${branch.ingredients.reduce((sum, ingredient) => sum + ingredient.stock, 0)} stock`;
+      `${branchTypeDefinitions[branch.type].label} · ${branch.productIds.length}/${branchMenu.length} products · ${branch.ingredients.reduce((sum, ingredient) => sum + ingredient.stock, 0)} stock`;
     const details = document.createElement("small");
     details.textContent = active
       ? "Currently selected"
@@ -3503,6 +3539,7 @@ function renderBranches() {
     card.append(icon, copy, switchButton);
     branchList.append(card);
   });
+  renderBranchProductSelector();
   const maxBranchesReached = state.branches.length >= maxBranchCount;
   $("#branchCostLabel").textContent = maxBranchesReached
     ? `Maximum reached · ${maxBranchCount} branches`
@@ -3525,6 +3562,53 @@ function renderBranches() {
     state.level < rebirthRequiredLevel
       ? `Need level ${rebirthRequiredLevel}`
       : `Rebirth · +${formatMultiplier(earningsMultiplierPerRebirth)}`;
+}
+
+function renderBranchProductSelector() {
+  const branch = getCurrentBranch();
+  $("#branchProductTitle").textContent = `Products to sell · ${branch.name}`;
+  $("#branchProductInstructions").textContent = state.open
+    ? "Close this shop before changing its product menu."
+    : "Choose the products customers can order at this shop. Stock is managed separately for every branch.";
+  const productList = $("#branchProductList");
+  productList.replaceChildren();
+  getMenuForBranchType(branch.type).forEach((product) => {
+    const label = document.createElement("label");
+    label.className = "branch-product-option";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = branch.productIds.includes(product.id);
+    checkbox.disabled = state.open;
+    checkbox.dataset.sellProduct = product.id;
+    checkbox.setAttribute("aria-label", `Sell ${product.name}`);
+    const name = document.createElement("span");
+    name.textContent = `${product.emoji} ${product.name}`;
+    label.append(checkbox, name);
+    productList.append(label);
+  });
+}
+
+function updateBranchProductSelection(input) {
+  if (state.open) {
+    toast("Close the active shop before changing products");
+    renderBranchProductSelector();
+    return;
+  }
+  const branch = getCurrentBranch();
+  const productId = input.dataset.sellProduct;
+  const selected = new Set(branch.productIds);
+  if (input.checked) {
+    selected.add(productId);
+  } else {
+    selected.delete(productId);
+  }
+  if (!selected.size) {
+    toast("Keep at least one product on the shop menu");
+    renderBranchProductSelector();
+    return;
+  }
+  branch.productIds = [...selected];
+  renderAll();
 }
 
 function openBranch() {
@@ -3642,6 +3726,8 @@ function renderTutorialStep() {
 
 function openTutorial() {
   tutorialStep = 0;
+  tutorialPausedShop = state.open && !state.pausedAt;
+  if (tutorialPausedShop) pauseShop();
   renderTutorialStep();
   if (!$("#tutorialDialog").open) $("#tutorialDialog").showModal();
 }
@@ -3650,6 +3736,10 @@ function finishTutorial() {
   state.tutorialCompleted = true;
   if ($("#tutorialDialog").open) $("#tutorialDialog").close();
   save();
+  if (tutorialPausedShop) {
+    tutorialPausedShop = false;
+    enterGame();
+  }
 }
 
 function moveTutorial(direction) {
@@ -4270,6 +4360,14 @@ $("#branchList").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   const button = event.target.closest("[data-select-branch]");
   if (button) selectBranch(button.dataset.selectBranch);
+});
+$("#branchProductList").addEventListener("change", (event) => {
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.matches("[data-sell-product]")
+  ) {
+    updateBranchProductSelection(event.target);
+  }
 });
 $("#rebirthButton").addEventListener("click", rebirth);
 $("#closeUpgradeButton").addEventListener("click", () =>

@@ -1895,6 +1895,36 @@ button {
   border-color: var(--green);
   background: var(--green-soft);
 }
+.branch-product-selector {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--card);
+}
+.branch-product-selector .section-heading {
+  margin: 0;
+}
+.branch-product-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.branch-product-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  color: var(--ink);
+  font-size: 11px;
+}
+.branch-product-option input {
+  accent-color: var(--green);
+}
 .branch-action {
   grid-template-columns: 42px minmax(0, 1fr) auto auto;
 }
